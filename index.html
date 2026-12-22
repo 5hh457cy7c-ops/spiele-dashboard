@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11161b"><meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Spiele">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><title>Spiele</title><meta name="description" content="Spiel am Handy wählen, am PC starten.">
+<style>
+@font-face{font-family:Titel;src:url(titel.woff2) format("woff2");font-weight:800;font-style:italic;font-display:swap}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+:root{color-scheme:dark;--f:#c6f432;--g:#11161b}html,body{height:100%}
+body{margin:0;background:var(--g);color:#fff;font:17px/1.35 system-ui,sans-serif;overflow:hidden;transition:background .35s}
+button,input,.btn{font:inherit;color:inherit;border:0;border-radius:16px;min-height:50px;padding:0 18px;background:#ffffff1f}
+button{cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#seite{position:relative;height:100%;height:100dvh}
+#stage{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#stage::-webkit-scrollbar{display:none}
+.spiel{position:relative;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden;background:var(--grund)}
+.spiel img{position:absolute;inset:0 0 auto;width:100%;height:76%;object-fit:cover;display:block}
+.spiel:after{content:"";position:absolute;inset:0 0 24%;background:linear-gradient(#0000 48%,var(--grund) 99%),linear-gradient(#0007,#0000 16%)}
+.spiel h2{position:absolute;z-index:1;left:22px;right:22px;bottom:calc(254px + env(safe-area-inset-bottom));margin:0;font:italic 800 clamp(64px,21vw,120px)/.86 Titel,Impact,sans-serif;text-wrap:balance}
+#unten{position:absolute;left:0;right:0;bottom:0;padding:0 22px calc(20px + env(safe-area-inset-bottom));max-width:620px;margin:auto;display:grid;gap:16px;pointer-events:none}#unten>*{pointer-events:auto}
+#los{position:relative;overflow:hidden;height:64px;border-radius:20px;background:var(--f);color:#10130a;font-size:21px;font-weight:750;transition:background .35s,transform .12s}
+#los:active{transform:scale(.97)}#los[data-an]{background:#ffffff26;color:#fff;font-size:17px;font-weight:600}
+#los[data-an]:after{content:"";position:absolute;left:0;bottom:0;height:4px;width:35%;background:var(--f);animation:lauf 1.3s ease-in-out infinite alternate}@keyframes lauf{to{transform:translateX(186%)}}
+#regal{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:4px;margin:-4px}
+#regal button{flex:none;width:92px;height:62px;padding:0;overflow:hidden;border-radius:14px;opacity:.55;font-size:13px}#regal img{width:100%;height:100%;object-fit:cover;display:block}
+#regal [aria-current=true]{opacity:1;box-shadow:0 0 0 3px var(--f)}
+#starter{display:grid;grid-template-columns:1fr 1fr;gap:12px}#starter button{font-weight:600;font-size:16px}
+#mehr{position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top));right:14px;min-height:44px;padding:0 14px;border-radius:22px;background:#0008;font-size:15px}
+#status{position:fixed;z-index:3;left:16px;right:16px;top:calc(64px + env(safe-area-inset-top));max-width:520px;margin:auto;background:#fff;color:#11161b;border-radius:16px;padding:14px 18px;font-weight:550}
+dialog{border:0;border-radius:26px;background:#20262d;color:#fff;width:calc(100% - 32px);max-width:420px;padding:24px;margin:auto auto calc(16px + env(safe-area-inset-bottom))}dialog::backdrop{background:#000b}
+dialog h2{font:italic 800 40px/1 Titel,Impact,sans-serif;margin:0 0 10px}dialog p{margin:0 0 20px;color:#d5dae0}
+.btn{display:grid;place-items:center;width:100%;height:60px;margin-bottom:10px;text-decoration:none;text-align:center;background:var(--f);color:#10130a;font-weight:750}dialog button{width:100%}
+#anmelden{max-width:400px;margin:0 auto;padding:18vh 22px 0}#anmelden h1{font:italic 800 60px/.9 Titel,Impact,sans-serif;margin:0 0 22px}#anmelden input{width:100%;height:56px;margin:10px 0 12px}#fehler{color:#ffb4a8}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-height:620px){.spiel h2{font-size:52px}#regal{display:none}.spiel h2{bottom:170px}}
+</style></head><body>
+<form id="anmelden" hidden><h1>PC verbinden</h1><label for="kanal">Kanalname aus einstellungen.json (beginnt mit pc-)</label>
+<input id="kanal" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><button class="btn">Verbinden</button><p id="fehler" role="alert"></p></form>
+<main id="seite" hidden><div id="stage" aria-label="Spiele"></div><button id="mehr">PC-Kanal</button>
+<div id="unten"><button id="los">Spielen</button><div id="regal"></div><div id="starter"></div></div></main>
+<div id="status" role="status" hidden></div>
+<dialog id="aus"><h2>PC antwortet nicht</h2><p>Ist er wirklich aus? Beim Einschalten wird die Steckdose kurz getrennt. Läuft der PC noch, geht er dabei hart aus.</p>
+<a class="btn" id="an" href="shortcuts://run-shortcut?name=Pc%20an">PC ist aus, einschalten</a><button id="ab">Abbrechen</button></dialog>
+<script>
+const $=i=>document.getElementById(i),N='https://ntfy.sh',warte=ms=>new Promise(r=>setTimeout(r,ms));
+let kanal='',lauf=0,uhr;try{kanal=localStorage.getItem('kanal')||''}catch(e){}
+function knopf(t){const b=$('los');if(t){b.dataset.an=1;b.textContent=t}else{delete b.dataset.an;b.textContent=spiele[jetzt]?.name+' spielen'}}
+function status(t,bleibt){if(bleibt){$('status').hidden=true;return knopf(t)}knopf();clearTimeout(uhr);$('status').textContent=t;$('status').hidden=false;if(!bleibt)uhr=setTimeout(()=>$('status').hidden=true,6000)}
+function zeige(){if(kanal)setTimeout(()=>geh(jetzt,1));$('anmelden').hidden=!!kanal;$('seite').hidden=!kanal}
+async function hole(url,opt={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(url,{...opt,signal:c.signal,cache:'no-store'});if(!r.ok)throw Error(r.status);return await r.text()}finally{clearTimeout(t)}}
+async function antwort(seit){const z=(await hole(`${N}/${kanal}-antwort/json?poll=1&since=${seit}`)).split('\n').filter(Boolean).map(JSON.parse).filter(m=>m.event=='message'&&m.message.startsWith('PC-AN'));return z.length?z.at(-1).message:''}
+function fertig(name,a){status(a.includes('nicht gefunden')?`Der PC ist an, findet ${name} aber nicht.`:`${name} startet am PC.`)}
+let gewaehlt=null;
+async function starte(name){const ich=++lauf;status(`${name} wird gesendet …`,1);let seit;
+ try{seit=JSON.parse(await hole(N,{method:'POST',body:JSON.stringify({topic:kanal,message:name})})).time}catch(e){if(ich==lauf)status('Keine Verbindung zu ntfy. Prüf dein Internet und versuch es noch einmal.');return}
+ let erreicht=false;
+ for(let i=0;i<5;i++){await warte(1300);if(ich!=lauf)return;try{const a=await antwort(seit);erreicht=true;if(ich!=lauf)return;if(a)return fertig(name,a)}catch(e){}}
+ if(ich!=lauf)return;
+ if(!erreicht)return status('Ich konnte nicht prüfen, ob der PC an ist. Versuch es noch einmal.');
+ knopf();gewaehlt={name,seit,ich};$('aus').showModal()}
+$('an').onclick=async()=>{const g=gewaehlt;$('aus').close();status(`PC fährt hoch, danach startet ${g.name}.`,1);
+ for(let i=0;i<36;i++){await warte(10000);if(g.ich!=lauf)return;try{const a=await antwort(g.seit);if(a)return fertig(g.name,a)}catch(e){}}
+ status('Der PC hat sich nicht gemeldet. Schau nach, ob er hochgefahren ist.')};
+$('ab').onclick=()=>{lauf++;$('aus').close();status('Abgebrochen. Die Steckdose bleibt, wie sie ist.')};$('aus').oncancel=()=>{lauf++};
+$('anmelden').onsubmit=e=>{e.preventDefault();const v=$('kanal').value.trim();if(!/^pc-[-_A-Za-z0-9]{10,50}$/.test(v)){$('fehler').textContent='Das ist kein gültiger Kanalname. Er beginnt mit pc-.';return}
+ kanal=v;try{localStorage.setItem('kanal',v)}catch(e){}$('kanal').value='';$('fehler').textContent='';zeige()};
+$('mehr').onclick=()=>{lauf++;kanal='';$('status').hidden=true;knopf();zeige()};
+let spiele=[],jetzt=0;
+function waehle(i){jetzt=i;const g=spiele[i],r=document.documentElement.style;r.setProperty('--f',g.farbe);r.setProperty('--g',g.grund);[...$('regal').children].forEach((b,j)=>b.setAttribute('aria-current',j==i));if(!$('los').dataset.an)$('los').textContent=g.name+' spielen';try{localStorage.setItem('zuletzt',g.name)}catch(e){}}
+function bild(g,eager){const i=new Image();i.alt='';i.loading=eager?'eager':'lazy';i.style.objectPosition=g.position;i.onerror=()=>{i.closest('.spiel')?.classList.add('ohne');i.remove()};i.src=g.bild;return i}
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function geh(i,sofort){$('stage').scrollTo({left:i*$('stage').clientWidth,behavior:sofort||ruhig?'instant':'smooth'})}
+$('stage').addEventListener('scroll',()=>{const i=Math.round($('stage').scrollLeft/$('stage').clientWidth);if(i!=jetzt&&spiele[i])waehle(i)},{passive:true});
+addEventListener('resize',()=>geh(jetzt,1));
+$('los').onclick=()=>{if(!$('los').dataset.an)starte(spiele[jetzt].name)};
+fetch('spiele.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{spiele=d.spiele;
+ $('starter').append(...d.starter.map(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(!$('los').dataset.an)starte(n)};return b}));
+ for(const [i,g] of spiele.entries()){const s=document.createElement('section'),h=document.createElement('h2'),b=document.createElement('button');s.className='spiel';s.style.setProperty('--grund',g.grund);h.textContent=g.name;
+  const im=bild(g,1);if(g.titelImBild){h.hidden=true;im.addEventListener('error',()=>h.hidden=false)}s.append(im,h);$('stage').append(s);b.setAttribute('aria-label',g.name);b.append(bild(g));b.onclick=()=>geh(i);$('regal').append(b)}
+ let z=0;try{z=Math.max(0,spiele.findIndex(g=>g.name==localStorage.getItem('zuletzt')))}catch(e){}waehle(z);geh(z,1)}).catch(()=>status('Die Spieleliste konnte nicht geladen werden.'));
+zeige();
+</script></body></html>
